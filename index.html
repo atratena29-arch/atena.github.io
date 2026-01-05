@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>فروشگاه اکسسوری — نمونه</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <div class="logo">اک</div>
+        <div>
+          <div style="font-weight:700">آکسِسو</div>
+          <div style="font-size:12px;color:var(--muted)">لندینگ اکسسوری</div>
+        </div>
+      </div>
+
+      <nav>
+        <a href="#">جدید</a>
+        <a href="#">محصولات</a>
+        <a href="#">درباره ما</a>
+        <a href="#">تماس</a>
+      </nav>
+
+      <div class="controls">
+        <div class="search">
+          <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M21 21l-4.35-4.35" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="11" cy="11" r="6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <input id="search" placeholder="جستجو در محصولات..." />
+        </div>
+        <button class="cart-btn" id="openCart">سبد خرید (0)</button>
+      </div>
+    </header>
+
+    <section class="hero">
+      <div class="hero-card">
+        <h1>اکسسوری‌های دستی، شیک و باکیفیت</h1>
+        <p>گردنبند، ساعت، کیف و زیورآلات منتخب — ارسال سریع و بسته‌بندی شکیل</p>
+        <a class="cta" href="#products">مشاهده محصولات</a>
+
+        <div class="filters" style="margin-top:18px">
+          <div class="chip active" data-filter="all">همه</div>
+          <div class="chip" data-filter="necklace">گردنبند</div>
+          <div class="chip" data-filter="watch">ساعت</div>
+          <div class="chip" data-filter="bag">کیف</div>
+          <div class="chip" data-filter="earrings">گوشواره</div>
+        </div>
+      </div>
+
+      <div class="hero-preview">
+        <img src="https://images.unsplash.com/photo-1534665489140-0b6b3f7d4e3f?q=80&w=1000&auto=format&fit=crop&ixlib=rb-4.0.3&s=placeholder" alt="preview">
+        <small style="margin-top:10px;color:var(--muted)"></small>
+      </div>
+    </section>
+
+    <main id="products">
+      <div class="grid" id="grid">
+        <!-- products injected by JS -->
+      </div>
+    </main>
+
+    <footer>
+      © 2025  آکسِسو —
+    </footer>
+  </div>
+
+  <!-- cart modal -->
+  <div class="overlay" id="overlay">
+    <div class="modal">
+      <h3>سبد خرید</h3>
+      <div id="cartItems" style="margin:12px 0"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px">
+        <strong id="total">جمع: 0 تومان</strong>
+        <div>
+          <button id="closeCart" class="buy">بستن</button>
+          <button id="checkout" class="buy" style="background:var(--accent);color:#fff">پرداخت</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // نمونهٔ داده‌های محصولات — به سادگی تغییر دهید یا از API بارگذاری کنید
+    const products = [
+      { id:1, title:'گردنبند مهره‌ای', price:135000, tag:'necklace', img:'https://images.unsplash.com/photo-1543117263-9b87b0f9b8b6?q=80&w=800&auto=format&fit=crop&ixlib=rb-4.0.3&s=placeholder' },
+      { id:2, title:'ساعت کلاسیک', price:475000, tag:'watch', img:'https://images.unsplash.com/photo-1519744792095-2f2205e87b6f?q=80&w=800&auto=format&fit=crop&ixlib=rb-4.0.3&s=placeholder' },
+      { id:3, title:'کیف دستی کوچک', price:220000, tag:'bag', img:'https://images.unsplash.com/photo-1520975917407-9bfc3f80c5c4?q=80&w=800&auto=format&fit=crop&ixlib=rb-4.0.3&s=placeholder' },
+      { id:4, title:'گوشواره نقره', price:98000, tag:'earrings', img:'https://images.unsplash.com/photo-1522312346375-d1a52e2b99b3?q=80&w=800&auto=format&fit=crop&ixlib=rb-4.0.3&s=placeholder' },
+      { id:5, title:'گردنبند مینیمال', price:125000, tag:'necklace', img:'https://images.unsplash.com/photo-1518544883900-9b9f7e72f9d3?q=80&w=800&auto=format&fit=crop&ixlib=rb-4.0.3&s=placeholder' },
+      { id:6, title:'ساعت اسپرت', price:315000, tag:'watch', img:'https://images.unsplash.com/photo-1517841905240-472988babdf9?q=80&w=800&auto=format&fit=crop&ixlib=rb-4.0.3&s=placeholder' }
+    ];
+
+    const grid = document.getElementById('grid');
+    const search = document.getElementById('search');
+    const chips = document.querySelectorAll('.chip');
+    const openCartBtn = document.getElementById('openCart');
+    const overlay = document.getElementById('overlay');
+    const closeCart = document.getElementById('closeCart');
+    const cartItemsEl = document.getElementById('cartItems');
+    const totalEl = document.getElementById('total');
+    const checkout = document.getElementById('checkout');
+
+    let cart = [];
+    let activeFilter = 'all';
+    let q = '';
+
+    function format(price){
+      return price.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',') + ' تومان';
+    }
+
+    function render(){
+      grid.innerHTML = '';
+      const filtered = products.filter(p=>{
+        const matchTag = activeFilter === 'all' || p.tag === activeFilter;
+        const matchQ = q.trim() === '' || p.title.indexOf(q) !== -1;
+        return matchTag && matchQ;
+      });
+
+      if(filtered.length === 0){
+        grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;color:var(--muted)">محصولی پیدا نشد</div>';
+        return;
+      }
+
+      filtered.forEach(p=>{
+        const el = document.createElement('div'); el.className = 'card';
+        el.innerHTML = `
+          <div class="thumb"><img loading="lazy" src="${p.img}" alt="${p.title}"/></div>
+          <div class="meta">
+            <div>
+              <div class="title">${p.title}</div>
+              <div class="muted">کد: ${p.id}</div>
+            </div>
+            <div style="text-align:right">
+              <div class="price">${format(p.price)}</div>
+              <button class="buy" data-id="${p.id}">افزودن</button>
+            </div>
+          </div>
+        `;
+        grid.appendChild(el);
+      });
+    }
+
+    function updateCartUI(){
+      openCartBtn.textContent = `سبد خرید (${cart.reduce((s,i)=>s+i.qty,0)})`;
+      cartItemsEl.innerHTML = '';
+      if(cart.length === 0){ cartItemsEl.innerHTML = '<div style="color:var(--muted)">سبد خرید خالی است</div>'; totalEl.textContent='جمع: 0 تومان'; return; }
+      let sum = 0;
+      cart.forEach(item=>{
+        const row = document.createElement('div');
+        row.style.display='flex';row.style.justifyContent='space-between';row.style.marginBottom='8px';
+        row.innerHTML = `<div>${item.title} × ${item.qty}</div><div>${format(item.price * item.qty)}</div>`;
+        cartItemsEl.appendChild(row);
+        sum += item.price * item.qty;
+      });
+      totalEl.textContent = 'جمع: ' + format(sum);
+    }
+
+    // events
+    document.addEventListener('click', (e)=>{
+      if(e.target.matches('.buy')){
+        const id = Number(e.target.dataset.id);
+        const p = products.find(x=>x.id===id);
+        const existing = cart.find(x=>x.id===id);
+        if(existing) existing.qty += 1; else cart.push({id:p.id,title:p.title,price:p.price,qty:1});
+        updateCartUI();
+      }
+    });
+
+    search.addEventListener('input', (e)=>{ q = e.target.value; render(); });
+
+    chips.forEach(c=>{
+      c.addEventListener('click', ()=>{
+        chips.forEach(x=>x.classList.remove('active'));
+        c.classList.add('active');
+        activeFilter = c.dataset.filter;
+        render();
+      });
+    });
+
+    openCartBtn.addEventListener('click', ()=>{ overlay.classList.add('show'); updateCartUI(); });
+    closeCart.addEventListener('click', ()=>{ overlay.classList.remove('show'); });
+    overlay.addEventListener('click', (e)=>{ if(e.target===overlay) overlay.classList.remove('show'); });
+    checkout.addEventListener('click', ()=>{ alert('اینجا باید عمل پرداخت پیاده شود — این یک نمونه است.'); });
+
+    // init
+    render();
+  </script>
+
+  <footer class="footer">
+    <div class="footer-container">
+
+
+        <div class="footer-column">
+            <h3>ارتباط با مجموعه ما</h3>
+            <ul>
+                <li><a href="#">تماس با پشتیبانی</a></li>
+                <li><a href="#">درباره ما</a></li>
+                <li><a href="#">فرصت‌های شغلی در هوش مصنوعی</a></li>
+            </ul>
+        </div>
+
+        <div class="footer-column">
+            <h3>دسترسی آسان</h3>
+            <ul>
+                <li><a href="#">راهنمای هوش مصنوعی</a></li>
+                <li><a href="#">سوالات متداول </a></li>
+                <li><a href="#">اخبار روز ai</a></li>
+            </ul>
+        </div>
+
+        <div class="footer-column">
+            <h3>اطلاعات مکانی</h3>
+            <p>آدرس: تهران شهر قدس خیابان عمارت</p>
+            <p>ایمیل: info@hoosh_Ai@email.com</p>
+        </div>
+
+        <div class="footer-column">
+            <h3>ما را دنبال کنید</h3>
+            <div class="social-icons">
+                <a href="#">اینستاگرام @atena_ai</a>
+                <br>
+                <a href="#"> تلگرام @hoosh_Ai</a>
+            </div>
+        </div>
+
+    </div>
+</footer>
+</body>
+</html>
+
